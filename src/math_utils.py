@@ -4,17 +4,35 @@ Arithmétique modulaire : algorithme d'Euclide étendu et inverse modulaire.
 JALON 1 — à compléter.
 """
 from typing import Tuple
-
+import math
 
 def extended_gcd(a: int, b: int) -> Tuple[int, int, int]:
     """
-    Algorithme d'Euclide étendu.
-
+    TODO : Algorithme d'Euclide étendu.
     Retourne (g, u, v) tels que a*u + b*v = g = pgcd(a, b).
 
     Exemple : extended_gcd(240, 46) -> (2, -9, 47) car 240*(-9) + 46*47 = 2.
     """
-    # TODO (Jalon 1)
+
+    g = 0
+    u = 0
+    v = 1
+    res = a
+    reste = b
+    nv_reste = 1
+
+    while reste != 0:
+        quotient = res // reste
+        nv_reste = res - reste * quotient
+        res = reste
+        reste = nv_reste
+
+    g = res
+    if (g < 0):
+        g = -g
+        u = -u
+        v = -v
+    
     raise NotImplementedError
 
 
