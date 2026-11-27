@@ -1,0 +1,11 @@
+# Environnement virtuel et caches Python : ne pas les versionner
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# Fichiers de clés et de signatures générés par vos essais de la CLI
+*.priv.json
+*.pub.json
+*.sig.json
