@@ -30,7 +30,7 @@ class Point:
             return False        # Si l'un des points est infini mais pas l'autre, retourner faux
         if (self.is_infinity and other.is_infinity):
             return True         # S'ils sont tout les deux infini, retourner vrai
-        return self.y==other.x and self.y==other.y      # Si aucun n'est infini, retourner l'égalité de leur coordonnées
+        return self.x==other.x and self.y==other.y      # Si aucun n'est infini, retourner l'égalité de leur coordonnées
 
     def __hash__(self) -> int:
         return hash((self.x, self.y, self.is_infinity))
@@ -62,15 +62,16 @@ class EllipticCurve:
     def neg(self, P: Point) -> Point:
         """Opposé de P."""
         # TODO (Jalon 1)
-        return Point.__init__(P.x, -(P.y), False)       # retourner l'opposé du point (même X mais Y opposé)
+        return Point.__init__(self,P.x, -(P.y), False)       # retourner l'opposé du point (même X mais Y opposé)
 
     def add(self, P: Point, Q: Point) -> Point:
         """Loi de groupe P + Q : suivre l'algorithme en 4 étapes du sujet."""
         # TODO (Jalon 1)
-        res = None
+        if (Q==None or P==None):
+            return Point.infinity()     # on vérifie que les deux paramètres sont des points
         # Etape 1
         if (Q.is_infinity):
-            return P            # Si l'un des Points est infini, on retourne l'un d'eux.
+            return P            # Si l'un des Points est infini, on retourne l'autre
         if (P.is_infinity):
             return Q
         # Etape 2
@@ -87,15 +88,15 @@ class EllipticCurve:
             if P.y==0:
                 return Point.infinity()  # Si la tangente est verticale, on retourne l'élément neutre
             else :
-                lbda = ((3*(P.x**2)+self.a)*mod_inverse(2*P.y, self.p))%self.p  # Calcul de lambda selon notre cas
+                lbda = (((3*P.x**2)+self.a)*mod_inverse(2*P.y, self.p))%self.p  # Calcul de lambda selon notre cas
                 doublageP = True    # Utilisation du doublage P ou non
         # Etape 4
         if (doublageP):         # Si le doublage P a été utilisé :
-            x3 = (lbda**2-2*P.x)%self.p         # formule de calcule de x3 si le doublage est actif
+            x3 = ((lbda**2)-2*P.x)%self.p         # formule de calcule de x3 si le doublage est actif
         else:
             x3 = (lbda**2-P.x-Q.x)%self.p       # formule de calcule de x3 si le doublage n'est pas utilisé
         y3 = (lbda*(P.x-x3)-P.y)%self.p         # formule de calcule de y3
-        return Point.__init__(res, x3, y3, False)       # Creation du point
+        return Point(x3, y3)    # Creation du point
 
         
 
