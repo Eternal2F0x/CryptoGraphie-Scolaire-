@@ -24,14 +24,23 @@ class Point:
     def __eq__(self, other: object) -> bool:
         # TODO (Jalon 1) : deux points à l'infini sont égaux ;
         # un point à l'infini n'est égal à aucun point affine.
-        raise NotImplementedError
+        if (self.__class__ != other.__class__):
+            return False
+        if ((self.is_infinity and not(other.is_infinity)) or (other.is_infinity and not(self.is_infinity))):
+            return False
+        if (self.is_infinity and other.is_infinity):
+            return True
+        return self.y==other.x and self.y==other.y
 
     def __hash__(self) -> int:
         return hash((self.x, self.y, self.is_infinity))
 
     def __repr__(self) -> str:
         # TODO (Jalon 1) : affichage lisible, par ex. "Point(3, 6)" ou "Point(O)"
-        raise NotImplementedError
+        if (not(self.is_infinity)):
+            return f"Point({self.x},{self.y})"
+        else :
+            return f"Point(0)"
 
 
 class EllipticCurve:
@@ -46,17 +55,48 @@ class EllipticCurve:
     def is_on_curve(self, pt: Point) -> bool:
         """Vrai si pt appartient à la courbe (O y appartient toujours)."""
         # TODO (Jalon 1)
-        raise NotImplementedError
+        if (pt.is_infinity):
+            return True
+        return (pt.y**2)%self.p==((pt.x**3)+((self.a*pt.x)%self.p))
 
     def neg(self, P: Point) -> Point:
         """Opposé de P."""
         # TODO (Jalon 1)
-        raise NotImplementedError
+        res = None
+        return Point.__init__(res, P.x, -(P.y), False)
 
     def add(self, P: Point, Q: Point) -> Point:
         """Loi de groupe P + Q : suivre l'algorithme en 4 étapes du sujet."""
         # TODO (Jalon 1)
-        raise NotImplementedError
+        res = None
+        # Etape 1
+        if (P.is_infinity or Q.is_infinity):
+            return P
+        # Etape 2
+        if (P.x == Q.x and (P.y+Q.y%self.p)==0):
+            return Point.infinity()
+        # Etape 3
+        pq = P==Q
+        if (not(pq)):
+            # Cas P != Q
+            lbda = ((Q.y-P.y)*mod_inverse(Q.x-P.x, self.p))%self.p 
+            doublageP = False
+        else :
+            # Cas P = Q
+            if P.y==0:
+                return Point.infinity()
+            else :
+                lbda = ((3*(P.x**2)+self.a)*mod_inverse(2*P.y, self.a))%self.p
+                doublageP = True
+        # Etape 4
+        if (doublageP):
+            x3 = (lbda**2-2*P.x)%self.p
+        else:
+            x3 = (lbda**2-P.x-Q.x)%self.p
+        y3 = (lbda*(P.x-x3)-P.y)%self.p
+        return Point.__init__(res, x3, y3, False)
+
+        
 
     def scalar_mult(self, k: int, P: Point) -> Point:
         """Multiplication scalaire k·P par l'algorithme Double-and-Add."""
