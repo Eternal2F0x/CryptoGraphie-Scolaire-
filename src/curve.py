@@ -71,22 +71,22 @@ class EllipticCurve:
         res = None
         # Etape 1
         if (P.is_infinity or Q.is_infinity):
-            return P
+            return P            # Si l'un des Points est infini, on retourne l'un d'eux.
         # Etape 2
         if (P.x == Q.x and (P.y+Q.y%self.p)==0):
-            return Point.infinity()
+            return Point.infinity()         # Si les points sont opposés, on retourne l'élément neutre
         # Etape 3
-        pq = P==Q
+        pq = P.__eq__(Q)            # On verifie si les points sont les mêmes, ça servira pour la suite
         if (not(pq)):
             # Cas P != Q
-            lbda = ((Q.y-P.y)*mod_inverse(Q.x-P.x, self.p))%self.p 
-            doublageP = False
+            lbda = ((Q.y-P.y)*mod_inverse(Q.x-P.x, self.p))%self.p  # Calcul de lambda selon notre cas
+            doublageP = False       # Utilisation du doublage P ou non
         else :
             # Cas P = Q
             if P.y==0:
-                return Point.infinity()
+                return Point.infinity()  # Si la tangente 
             else :
-                lbda = ((3*(P.x**2)+self.a)*mod_inverse(2*P.y, self.a))%self.p
+                lbda = ((3*(P.x**2)+self.a)*mod_inverse(2*P.y, self.a))%self.p  # Calcul de lambda selon notre cas
                 doublageP = True
         # Etape 4
         if (doublageP):
