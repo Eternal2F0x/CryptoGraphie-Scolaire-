@@ -29,7 +29,27 @@ def sign(private_key: int, message: bytes, k_nonce: Optional[int] = None) -> Sig
     Sinon, k est tiré avec le module secrets. Recommencer si r = 0 ou s = 0.
     """
     # TODO (Jalon 3)
-    raise NotImplementedError
+    z = hash_message(message)
+    if k_nonce==None:
+        k = secrets.randbelow(N-1)+1
+        ephemere = Point(G.x*k, G.y*k)
+        r = ephemere.x%N
+        s = (k**-1)*(z + r * private_key)%N
+        while r==0 or s==0:
+            k = secrets.randbelow(N-1)+1
+            ephemere = Point(G.x*k, G.y*k)
+            r = ephemere.x%N
+            s = (k**-1)*(z + r * private_key)%N
+        return (r,s)
+    else:
+        ephemere = Point(G.x*k, G.y*k)
+        r = ephemere.x%N
+        s = (k**-1)*(z + r * private_key)%N
+        return (r,s)
+        
+
+        
+
 
 
 def verify(public_key: Point, message: bytes, signature: Signature) -> bool:
