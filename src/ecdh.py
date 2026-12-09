@@ -14,14 +14,21 @@ from src.secp256k1 import CURVE, G, N
 def generate_keypair() -> Tuple[int, Point]:
     """Retourne (d, Q) avec d tiré avec le module secrets dans [1, n-1] et Q = d·G."""
     # TODO (Jalon 3)
-    raise NotImplementedError
+    d = 1 + secrets.randbelow(N - 1) 
+    Q = CURVE.scalar_mult(d, G)
+    return d, Q
+
 
 
 def validate_public_key(Q: Point) -> None:
     """Lève ValueError si Q n'est pas une clé publique acceptable. Pourquoi est-ce indispensable ?"""
     # TODO (Jalon 3)
-    raise NotImplementedError
-
+    if (Q is None or Q.is_infinity):
+        raise ValueError 
+    if not (0 <= Q.x < CURVE.p and 0 <= Q.y < CURVE.p ):
+        raise ValueError
+    if not CURVE.is_on_curve(Q):
+        raise ValueError
 
 def compute_shared_secret(private_key: int, peer_public_key: Point) -> bytes:
     """S = d · Q_pair, puis clé symétrique K = SHA-256(S.x codé sur 32 octets big-endian)."""
