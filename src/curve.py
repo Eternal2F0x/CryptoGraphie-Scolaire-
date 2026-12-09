@@ -48,6 +48,9 @@ class EllipticCurve:
 
     def __init__(self, p: int, a: int, b: int):
         # TODO (Jalon 1) : lever ValueError si la courbe est singulière
+        discriminant = (4* (a ** 3) + 27 * (b ** 2)) % p
+        if discriminant ==0:
+            raise ValueError("La courbe est singulière, car le discriminant est nul modulo p.")
         self.p = p
         self.a = a % p
         self.b = b % p
