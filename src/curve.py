@@ -60,7 +60,7 @@ class EllipticCurve:
         # TODO (Jalon 1)
         if (pt.is_infinity):
             return True     # Si le point est infini, il est TOUJOURS sur la courbe
-        return pt.y**2==pt.x**3 + self.a*pt.x + self.b # Formule de calcule pour savoir si le point est sur la courbe.
+        return (pt.y**2)%self.p==(pt.x**3 + self.a*pt.x + self.b)%self.p # Formule de calcule pour savoir si le point est sur la courbe.
 
     def neg(self, P: Point) -> Point:
         """Opposé de P."""
