@@ -33,7 +33,16 @@ def validate_public_key(Q: Point) -> None:
 def compute_shared_secret(private_key: int, peer_public_key: Point) -> bytes:
     """S = d · Q_pair, puis clé symétrique K = SHA-256(S.x codé sur 32 octets big-endian)."""
     # TODO (Jalon 3)
-    raise NotImplementedError
+    validate_public_key(peer_public_key)
+    if not (1 <= private_key < N):
+        raise ValueError
+    
+    shared_point = CURVE.scalar_mult(private_key, peer_public_key)
+    if shared_point is None or shared_point.is_infinity:
+        raise ValueError("Secret partagé invalide")
+
+    shared_x = shared_point.x.to_bytes(32, byteorder="big")
+    return hashlib.sha256(shared_x).digest()
 
 
 # ---------------------------------------------------------------------------
