@@ -35,4 +35,28 @@ def sign(private_key: int, message: bytes, k_nonce: Optional[int] = None) -> Sig
 def verify(public_key: Point, message: bytes, signature: Signature) -> bool:
     """Vrai si et seulement si signature est valide. Ne doit jamais lever d'exception."""
     # TODO (Jalon 3)
-    raise NotImplementedError
+    try:
+        r, s = signature
+
+        if not (1 <= r < N and 1 <= s < N):
+            return False
+
+        if public_key.is_infinity or not CURVE.is_on_curve(public_key):
+            return False
+
+        z = hash_message(message, N)
+        s_inv = mod_inverse(s, N)
+
+        u1 = (z * s_inv) % N
+        u2 = (r * s_inv) % N
+
+        p1 = CURVE.scalar_mult(u1, G)
+        p2 = CURVE.scalar_mult(u2, public_key)
+        res = CURVE.add(p1, p2)
+
+        if res.is_infinity:
+            return False
+
+        return (res.x % N) == r
+    except Exception:
+        return False
