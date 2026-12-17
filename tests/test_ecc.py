@@ -91,6 +91,20 @@ class TestJalon3(unittest.TestCase):
         k_b = compute_shared_secret(b1, a2)
         self.assertEqual(k_a, k_b)
 
+    def test_EDCSA_verify(self):
+        from src.ecdsa import CURVE, G, N, hash_message, sign, verify
+    
+        d = 123456789
+        Q = CURVE.scalar_mult(d, G)
+        msg = "message de test"
+        k = 987654321
+        R = CURVE.scalar_mult(k, G)
+        r = R.x % N
+        z = hash_message(msg, N)
+        s = (mod_inverse(k, N) * (z + r * d)) % N
+            
+        self.assertTrue(verify(Q, msg, (r, s)))
+    
 
 class TestJalon4(unittest.TestCase):
     # TODO : l'attaque retrouve bien d ; la CLI signe et vérifie un fichier.
