@@ -67,17 +67,22 @@ class TestJalon2(unittest.TestCase):
 class TestJalon3(unittest.TestCase):
     def test_ECDH_keypair(self):
         d, Q = generate_keypair()
-        self.assertTrue(d > 1 and d < (N - 1))
+        self.assertTrue(1 <= d < N)
         self.assertEqual(CURVE.scalar_mult(d, G), Q)
         self.assertTrue(CURVE.is_on_curve(Q))
 
     def test_ECDH_publicKey_verify(self):
-        vals_error = [O, None, ]
+        Xneg = Point(-1, G.y)
+        Yneg = Point(G.x, -1)
+        Xsup = Point(CURVE.p, G.y)
+        Ysup = Point(G.x, CURVE.p)
+        OutCurve = Point(G.x, G.y+1)
+
+        vals_error = [O, None, Xneg, Yneg, Xsup, Ysup, OutCurve]
 
         for val in vals_error:
-            with self.subTest(val=val):
-                with self.assertRaises(ValueError):
-                    validate_public_key(val)
+            with self.assertRaises(ValueError):
+                validate_public_key(val)
 
     def test_ECDH_shared_key(self):
         a1, a2 = generate_keypair()
