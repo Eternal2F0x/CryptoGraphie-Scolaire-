@@ -10,6 +10,7 @@ import unittest
 
 from src.curve import EllipticCurve, Point
 from src.math_utils import extended_gcd, mod_inverse
+from src.ecdh import *
 
 TOY = EllipticCurve(p=97, a=2, b=3)
 P_TOY = Point(3, 6)  # attention : d'ordre 5 seulement (5P = O)
@@ -64,9 +65,31 @@ class TestJalon2(unittest.TestCase):
 
 
 class TestJalon3(unittest.TestCase):
-    # TODO : accord ECDH, rejet d'une clé publique invalide,
-    # signature valide acceptée, message / r / s modifiés rejetés, ...
-    pass
+    def test_ECDH_keypair(self):
+        d, Q = generate_keypair()
+        self.assertTrue(1 <= d < N)
+        self.assertEqual(CURVE.scalar_mult(d, G), Q)
+        self.assertTrue(CURVE.is_on_curve(Q))
+
+    def test_ECDH_publicKey_verify(self):
+        Xneg = Point(-1, G.y)
+        Yneg = Point(G.x, -1)
+        Xsup = Point(CURVE.p, G.y)
+        Ysup = Point(G.x, CURVE.p)
+        OutCurve = Point(G.x, G.y+1)
+
+        vals_error = [O, None, Xneg, Yneg, Xsup, Ysup, OutCurve]
+
+        for val in vals_error:
+            with self.assertRaises(ValueError):
+                validate_public_key(val)
+
+    def test_ECDH_shared_key(self):
+        a1, a2 = generate_keypair()
+        b1, b2 = generate_keypair()
+        k_a = compute_shared_secret(a1, b2)
+        k_b = compute_shared_secret(b1, a2)
+        self.assertEqual(k_a, k_b)
 
 
 class TestJalon4(unittest.TestCase):
